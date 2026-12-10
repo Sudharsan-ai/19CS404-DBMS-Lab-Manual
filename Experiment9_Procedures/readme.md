@@ -1,126 +1,251 @@
-# Experiment 9: PL/SQL – Procedures and Functions
+# **EXPERIMENT 9: PL/SQL – PROCEDURES AND FUNCTIONS**
 
-## AIM
+## **AIM**
+
 To understand and implement procedures and functions in PL/SQL for performing various operations such as calculations, decision-making, and looping.
 
----
+## **THEORY**
 
-## THEORY
+PL/SQL (Procedural Language/SQL) extends SQL by adding procedural constructs like variables, conditions, loops, procedures, and functions.
 
-PL/SQL (Procedural Language/SQL) extends SQL by adding procedural constructs like variables, conditions, loops, procedures, and functions. Procedures and functions are subprograms that help modularize the code and improve reusability.
+Procedures and functions are subprograms that help to divide programs into smaller modules and improve code reusability.
 
-### **Procedure**
-A PL/SQL **procedure** is a subprogram that performs a specific action. It does not return a value directly but can return values using `OUT` parameters.
+### **1. Procedure**
+
+A PL/SQL procedure is a subprogram that performs a specific action. It does not return a value directly but can return values using OUT parameters.
 
 **Syntax:**
-```sql
-CREATE OR REPLACE PROCEDURE procedure_name (parameters)
+
+```
+CREATE OR REPLACE PROCEDURE procedure_name(parameters)
 IS
 BEGIN
-   -- statements
+    -- Statements
 END;
+/
 ```
 
-To call the procedure
+**To call the procedure:**
 
-```sql
+```
 EXEC procedure_name(arguments);
 ```
 
-### **Function**
-A PL/SQL **function** is a subprogram that returns a single value using the RETURN keyword.
+### **2. Function**
 
-```sql
-CREATE OR REPLACE FUNCTION function_name (parameters)
+A PL/SQL function is a subprogram that returns a single value using the RETURN keyword.
+
+**Syntax:**
+
+```
+CREATE OR REPLACE FUNCTION function_name(parameters)
 RETURN datatype
 IS
 BEGIN
-   -- statements
-   RETURN value;
+    -- Statements
+    RETURN value;
 END;
+/
 ```
 
-To call the function:
+**To call the function:**
 
-```sql
+```
 SELECT function_name(arguments) FROM DUAL;
 ```
 
-Key Differences:
+### **Difference Between Procedure and Function**
 
--A procedure does not return a value, whereas a function must return a value.
--Functions can be called from SQL queries, procedures cannot (in most cases).
+| Procedure                             | Function                               |
+| ------------------------------------- | -------------------------------------- |
+| Does not return a value directly.     | Must return a value.                   |
+| Uses OUT parameters to return values. | Uses RETURN statement.                 |
+| Mainly performs an action.            | Mainly calculates and returns a value. |
+| Called using EXEC.                    | Can be called using SELECT.            |
 
-## 1. Write a PL/SQL Procedure to Find the Square of a Number
+## **QUESTION 1: WRITE A PL/SQL PROCEDURE TO FIND THE SQUARE OF A NUMBER**
 
-### Steps:
-- Create a procedure named `find_square`.
-- Declare a parameter to accept a number.
-- Inside the procedure, compute the square of the input number.
-- Use `DBMS_OUTPUT.PUT_LINE` to display the result.
-- Call the procedure with a number as input.
+**Program:**
 
-**Expected Output:**  
+```
+CREATE OR REPLACE PROCEDURE find_square(n IN NUMBER)
+IS
+    result NUMBER;
+BEGIN
+    result := n * n;
+
+    DBMS_OUTPUT.PUT_LINE('Square of ' || n || ' is ' || result);
+END;
+/
+```
+
+**Execution:**
+
+```
+SET SERVEROUTPUT ON;
+
+EXEC find_square(6);
+```
+
+**Output:**
+
+```
 Square of 6 is 36
 
----
+PL/SQL procedure successfully completed.
+```
 
-## 2. Write a PL/SQL Function to Return the Factorial of a Number
+## **QUESTION 2: WRITE A PL/SQL FUNCTION TO RETURN THE FACTORIAL OF A NUMBER**
 
-### Steps:
-- Create a function named `get_factorial`.
-- Declare a parameter to accept a number.
-- Use a loop to calculate the factorial.
-- Return the result using the `RETURN` statement.
-- Call the function using a `SELECT` statement or in an anonymous block.
+**Program:**
 
-**Expected Output:**  
-Factorial of 5 is 120
+```
+CREATE OR REPLACE FUNCTION get_factorial(n IN NUMBER)
+RETURN NUMBER
+IS
+    fact NUMBER := 1;
+BEGIN
+    FOR i IN 1..n
+    LOOP
+        fact := fact * i;
+    END LOOP;
 
----
+    RETURN fact;
+END;
+/
+```
 
-## 3. Write a PL/SQL Procedure to Check Whether a Number is Even or Odd
+**Execution:**
 
-### Steps:
-- Create a procedure named `check_even_odd`.
-- Accept an input parameter.
-- Use the `MOD` function to check if the number is divisible by 2.
-- Display whether it is Even or Odd using `DBMS_OUTPUT.PUT_LINE`.
+```
+SELECT get_factorial(5) AS factorial FROM DUAL;
+```
 
-**Expected Output:**  
+**Output:**
+
+```
+FACTORIAL
+----------
+120
+```
+
+## **QUESTION 3: WRITE A PL/SQL PROCEDURE TO CHECK WHETHER A NUMBER IS EVEN OR ODD**
+
+**Program:**
+
+```
+CREATE OR REPLACE PROCEDURE check_even_odd(n IN NUMBER)
+IS
+BEGIN
+    IF MOD(n, 2) = 0 THEN
+        DBMS_OUTPUT.PUT_LINE(n || ' is Even');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE(n || ' is Odd');
+    END IF;
+END;
+/
+```
+
+**Execution:**
+
+```
+SET SERVEROUTPUT ON;
+
+EXEC check_even_odd(12);
+```
+
+**Output:**
+
+```
 12 is Even
 
----
+PL/SQL procedure successfully completed.
+```
 
-## 4. Write a PL/SQL Function to Return the Reverse of a Number
+## **QUESTION 4: WRITE A PL/SQL FUNCTION TO RETURN THE REVERSE OF A NUMBER**
 
-### Steps:
-- Create a function named `reverse_number`.
-- Accept an input number as parameter.
-- Use a loop to reverse the digits of the number.
-- Return the reversed number.
-- Call the function and display the output.
+**Program:**
 
-**Expected Output:**  
-Reversed number of 1234 is 4321
+```
+CREATE OR REPLACE FUNCTION reverse_number(n IN NUMBER)
+RETURN NUMBER
+IS
+    num NUMBER := n;
+    rev NUMBER := 0;
+    digit NUMBER;
+BEGIN
+    WHILE num > 0
+    LOOP
+        digit := MOD(num, 10);
+        rev := rev * 10 + digit;
+        num := TRUNC(num / 10);
+    END LOOP;
 
----
+    RETURN rev;
+END;
+/
+```
 
-## 5. Write a PL/SQL Procedure to Display the Multiplication Table of a Number
+**Execution:**
 
-### Steps:
-- Create a procedure named `print_table`.
-- Accept an input number.
-- Use a loop from 1 to 10 to multiply the input number.
-- Display the multiplication results using `DBMS_OUTPUT.PUT_LINE`.
+```
+SELECT reverse_number(1234) AS reversed_number FROM DUAL;
+```
 
-**Expected Output:**  
-Multiplication table of 5:  
-5 x 1 = 5  
-5 x 2 = 10  
-5 x 3 = 15  
-...  
+**Output:**
+
+```
+REVERSED_NUMBER
+---------------
+4321
+```
+
+## **QUESTION 5: WRITE A PL/SQL PROCEDURE TO DISPLAY THE MULTIPLICATION TABLE OF A NUMBER**
+
+**Program:**
+
+```
+CREATE OR REPLACE PROCEDURE print_table(n IN NUMBER)
+IS
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Multiplication table of ' || n);
+
+    FOR i IN 1..10
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            n || ' x ' || i || ' = ' || (n * i)
+        );
+    END LOOP;
+END;
+/
+```
+
+**Execution:**
+
+```
+SET SERVEROUTPUT ON;
+
+EXEC print_table(5);
+```
+
+**Output:**
+
+```
+Multiplication table of 5
+5 x 1 = 5
+5 x 2 = 10
+5 x 3 = 15
+5 x 4 = 20
+5 x 5 = 25
+5 x 6 = 30
+5 x 7 = 35
+5 x 8 = 40
+5 x 9 = 45
 5 x 10 = 50
 
-## RESULT
-Thus, the PL/SQL programs using procedures and functions were written, compiled, and executed successfully.
+PL/SQL procedure successfully completed.
+```
+
+## **RESULT**
+
+Thus, the PL/SQL programs using procedures and functions were successfully written, compiled, and executed to perform calculations, decision-making, and looping operations.
